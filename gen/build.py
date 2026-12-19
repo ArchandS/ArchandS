@@ -65,8 +65,9 @@ def header():
         typing += (
             f'<clipPath id="t{i}"><rect x="58" y="176" height="28" width="0"><animate attributeName="width" values="0;0;{wpx:.0f};{wpx:.0f};0;0" keyTimes="{kt}" dur="{DUR}s" repeatCount="indefinite"/></rect></clipPath>'
             f'<text x="58" y="196" font-family="{MONO}" font-size="{FS}" fill="{TXT}" clip-path="url(#t{i})">{esc(t)}</text>'
-            f'<rect y="178" width="9" height="19" fill="{CY}" x="58"><animate attributeName="x" values="58;58;{58+wpx:.0f};{58+wpx:.0f};58;58" keyTimes="{kt}" dur="{DUR}s" repeatCount="indefinite"/>'
-            f'<animate attributeName="opacity" values="1;.1;1" dur="1s" repeatCount="indefinite"/></rect>')
+            f'<g><animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="{kt}" dur="{DUR}s" repeatCount="indefinite"/>'
+            f'<rect y="178" width="3" height="19" fill="{CY}" x="58"><animate attributeName="x" values="58;58;{58+wpx:.0f};{58+wpx:.0f};58;58" keyTimes="{kt}" dur="{DUR}s" repeatCount="indefinite"/>'
+            f'<animate attributeName="opacity" values="1;.15;1" dur="1s" repeatCount="indefinite"/></rect></g>')
     tag = lambda x, s: (f'<rect x="{x}" y="232" width="{len(s)*7.6+22:.0f}" height="26" rx="4" fill="none" stroke="{VI}" stroke-opacity=".7"/>'
                         f'<text x="{x+11}" y="249" font-family="{MONO}" font-size="12.5" fill="{VI}">{esc(s)}</text>')
     t1, t2 = "Tirupur, IN", "B.Tech @ Amrita"
@@ -74,7 +75,7 @@ def header():
     body = (f'<rect width="{W}" height="{H}" rx="16" fill="{BG}"/><g clip-path="url(#card)"><rect width="{W}" height="{H}" fill="url(#grid)"/>{atom}</g>'
             f'<rect x=".5" y=".5" width="{W-1}" height="{H-1}" rx="16" fill="none" stroke="{LINE}"/>'
             f'<text x="58" y="62" font-family="{MONO}" font-size="14" fill="{GR}">archand@tirupur:~$ <tspan fill="{DIM}">whoami</tspan></text>'
-            f'<text x="56" y="136" font-size="64" font-weight="800" letter-spacing="-1" fill="url(#g)">ARCHAND</text>'
+            f'<text x="56" y="136" font-size="64" font-weight="800" letter-spacing="-1" fill="url(#g)">ARCHAND S</text>'
             f'<text x="58" y="162" font-family="{MONO}" font-size="13" fill="{DIM}">// github.com/ArchandS</text>'
             f'{typing}{tag(58,t1)}{tag(x2,t2)}')
     write("header.svg", body, W, H, defs)
@@ -110,20 +111,26 @@ def about():
 # ------------------------------------------------------------------ tech
 def tech():
     W = 840
-    groups = [("languages", [("Python", "python"), ("C++", "cplusplus"), ("MATLAB", None), ("JavaScript", "javascript"), ("HTML5", "html5")]),
-              ("ai_ml", [("PyTorch", "pytorch"), ("scikit-learn", "scikitlearn"), ("XGBoost", None), ("OpenCV", "opencv"), ("YOLO", None)]),
-              ("systems", [("FastAPI", "fastapi"), ("Unity", "unity"), ("Streamlit", "streamlit"), ("Grafana", "grafana"), ("PostgreSQL", "postgresql")]),
-              ("edge_iot", [("Raspberry Pi", "raspberrypi"), ("ESP32", "espressif"), ("MQTT", "mqtt"), ("Node-RED", "nodered"), ("Firebase", "firebase")])]
-    h = 36 + len(groups) * 104 + 14
+    groups = [("languages", [("Python", "python"), ("Java", "openjdk"), ("JavaScript", "javascript"), ("HTML5", "html5"), ("CSS", "css")]),
+              ("frameworks", [("PyTorch", "pytorch"), ("TensorFlow", "tensorflow"), ("React", "react"), ("Node.js", "nodedotjs"), ("FastAPI", "fastapi")]),
+              ("data_science", [("NumPy", "numpy"), ("pandas", "pandas"), ("Matplotlib", None), ("Jupyter", "jupyter"), ("Colab", "googlecolab")]),
+              ("ai_ml", [("CNN", "-"), ("LSTM / BiLSTM", "-"), ("ResNet", "-"), ("Attention", "-"), ("YOLO", "-"),
+                         ("Neural ODEs", "-"), ("Ensemble Learning", "-"), ("Time-Series", "-"), ("Signal Processing", "-"), ("PSO", "-")]),
+              ("dev_tools", [("Git", "git"), ("GitHub", "github"), ("Docker", "docker"), ("Postman", "postman"), ("Linux", "linux")])]
+    rows = lambda items: (len(items) + 4) // 5
+    h = 36 + 14 + sum(30 + rows(i) * 70 + 10 for _, i in groups) + 4
     body = window(W, h, "stack.config")
     y = 36 + 18
     for g, items in groups:
         body += f'<text x="26" y="{y+12}" font-family="{MONO}" font-size="13" fill="{VI}">[{g}]</text>'
         for i, (lab, slug) in enumerate(items):
-            x = 26 + i * 156
-            body += (f'<rect x="{x}" y="{y+24}" width="144" height="58" rx="8" fill="#0d1424" stroke="{LINE}"/>'
-                     f'{icon(slug, x+14, y+40, 26)}<text x="{x+50}" y="{y+59}" font-size="14" font-weight="600" fill="{TXT}">{esc(lab)}</text>')
-        y += 104
+            x = 26 + (i % 5) * 156; ty = y + 24 + (i // 5) * 70
+            body += f'<rect x="{x}" y="{ty}" width="144" height="58" rx="8" fill="#0d1424" stroke="{LINE}"/>'
+            if slug == "-":
+                body += f'<text x="{x+72}" y="{ty+35}" text-anchor="middle" font-size="14" font-weight="600" fill="{TXT}">{esc(lab)}</text>'
+            else:
+                body += f'{icon(slug, x+14, ty+16, 26)}<text x="{x+50}" y="{ty+35}" font-size="14" font-weight="600" fill="{TXT}">{esc(lab)}</text>'
+        y += 30 + rows(items) * 70 + 10
     write("tech.svg", body, W, h)
 
 # -------------------------------------------------------------- projects
@@ -152,5 +159,5 @@ def projects():
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     header(); about(); tech(); projects()
-    button("btn-github.svg", "github", "github"); button("btn-linkedin.svg", "linkedin"); button("btn-gmail.svg", "email", "gmail")
+    button("btn-github.svg", "github", "github"); button("btn-linkedin.svg", "linkedin"); button("btn-gmail.svg", "email", "gmail"); button("btn-leetcode.svg", "leetcode", "leetcode")
     print("ok")
