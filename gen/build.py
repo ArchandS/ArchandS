@@ -134,30 +134,75 @@ def tech():
     write("tech.svg", body, W, h)
 
 # -------------------------------------------------------------- projects
+# Repo links: fix the three marked TODO if you have dedicated repos for them.
+PROFILE = "https://github.com/ArchandS?tab=repositories"
+PROJECTS = [
+    ("01", "RampSense: Ramp-Aware Forecasting", "Ramp-event forecasting for solar PV & wind power.",
+     ["Adapted an IEEE Access ramp method to PV + wind data",
+      "Leakage-free pipeline, MSE + (1-F1) loss, Adam + PSO",
+      "Wind ramp F1 ~0% to 45.6%; PV AP 0.167 to 0.290"],
+     ["Python", "PyTorch", "LSTM", "PSO"], "https://github.com/ArchandS/rampsense"),
+    ("02", "Respiratory Sound Classification", "Dual-branch ensemble on ICBHI 2017 breathing cycles.",
+     ["6,898 cycles, 4 classes, patient-grouped split",
+      "1D CNN + BiLSTM waveform and ResNet18 log-mel branch",
+      "Soft-voting fusion, class weights, attention heat-maps"],
+     ["Python", "PyTorch", "CNN", "BiLSTM", "ResNet18"], "https://github.com/ArchandS/respiratory-sound-classification"),
+    ("03", "SSFP: Failure Pruning for Neural ODEs", "Sloppiness-guided search-space failure pruning.",
+     ["Classifier predicts pfail(x) from lr, tol, width, depth",
+      "Prunes NaN, solver-error and NFE/time-overrun runs",
+      "Sloppiness analysis guides search, with audits"],
+     ["Python", "PyTorch", "Neural ODE"], PROFILE),  # TODO: SSFP repo link
+    ("04", "Urban Flood Nowcasting", "Rainfall + drainage coupled flood early warning.",
+     ["AI-powered urban flood prediction system",
+      "Nowcasting for Chennai's Velachery area",
+      "Rainfall and drainage models coupled together"],
+     ["React", "GIS", "ML"], "https://github.com/ArchandS/JALRAKSHAK-AI-Powered-Urban-Flood-Prediction-Early-Warning-System"),
+    ("05", "Classical vs ML-Based AM Demodulation", "Signal-processing benchmark of two approaches.",
+     ["Traditional amplitude demodulation vs ML methods",
+      "Compared performance and signal accuracy",
+      "Analysed computational trade-offs"],
+     ["Python", "Machine Learning", "Signal Processing"], PROFILE),  # TODO: AM demodulation repo link
+    ("06", "Shortest & Safest Path Finder", "Graph-based routing with Dijkstra's algorithm.",
+     ["Dijkstra for shortest and safest paths in a graph",
+      "Built for real-world routing scenarios",
+      "Focus on optimization and efficiency"],
+     ["Python", "Graph Algorithms"], PROFILE),  # TODO: Dijkstra repo link
+]
+
+def strip(name, title, right):
+    W, H = 840, 44
+    body = (f'<rect x=".5" y=".5" width="{W-1}" height="{H-1}" rx="12" fill="{PANEL}" stroke="{LINE}"/>'
+            f'<circle cx="22" cy="22" r="5" fill="{CY}" opacity=".9"/><circle cx="40" cy="22" r="5" fill="{VI}" opacity=".9"/><circle cx="58" cy="22" r="5" fill="{GR}" opacity=".9"/>'
+            f'<text x="82" y="27" font-family="{MONO}" font-size="13" fill="{DIM}">{esc(title)}</text>'
+            f'<text x="{W-20}" y="27" text-anchor="end" font-family="{MONO}" font-size="12" fill="{GR}">{esc(right)}</text>'
+            f'<rect x="1" y="{H-3}" width="{W-2}" height="2" rx="1" fill="url(#g)" opacity=".7"/>')
+    write(name, body, W, H)
+
 def projects():
-    W = 840
-    items = [("01", "RampSense", "Solar ramp-event forecasting: hybrid LSTM + XGBoost, Swinging Door Algorithm.", ["python", "ml"]),
-             ("02", "Respiratory Sound Classification", "Dual-branch CNN-BiLSTM + log-mel ensemble on the ICBHI 2017 dataset.", ["python", "pytorch"]),
-             ("03", "Urban Flood Nowcasting", "Rainfall + drainage coupled flood nowcasting for Chennai's Velachery area.", ["react", "gis"])]
-    rh = 84; h = 36 + 16 + len(items) * rh + 6
-    body = window(W, h, "projects/")
-    for i, (n, name, d, tags) in enumerate(items):
-        y = 36 + 16 + i * rh
-        body += (f'<rect x="20" y="{y}" width="800" height="{rh-12}" rx="8" fill="#0d1424" stroke="{LINE}"/>'
-                 f'<rect x="20" y="{y}" width="4" height="{rh-12}" rx="2" fill="url(#g)"/>'
-                 f'<text x="44" y="{y+45}" font-family="{MONO}" font-size="26" font-weight="800" fill="{LINE}">{n}</text>'
-                 f'<text x="96" y="{y+30}" font-size="17" font-weight="700" fill="{TXT}">{esc(name)}</text>'
-                 f'<text x="96" y="{y+54}" font-size="13.5" fill="{DIM}">{esc(d)}</text>')
-        x = 800
-        for t in reversed(tags):
-            wd = len(t) * 7.6 + 18; x -= wd
-            body += (f'<rect x="{x:.0f}" y="{y+22}" width="{wd:.0f}" height="24" rx="4" fill="none" stroke="{CY}" stroke-opacity=".5"/>'
-                     f'<text x="{x+9:.0f}" y="{y+38}" font-family="{MONO}" font-size="12" fill="{CY}">{t}</text>')
-            x -= 8
-    write("projects.svg", body, W, h)
+    strip("projects.svg", "featured_projects/", "6 projects")
+    W, H = 410, 238
+    for n, name, sub, bullets, tags, _url in PROJECTS:
+        b = (f'<rect x=".5" y=".5" width="{W-1}" height="{H-1}" rx="12" fill="{PANEL}" stroke="{LINE}"/>'
+             f'<rect x="1" y="20" width="4" height="{H-40}" rx="2" fill="url(#g)"/>'
+             f'<text x="{W-20}" y="44" text-anchor="end" font-family="{MONO}" font-size="26" font-weight="800" fill="{LINE}">{n}</text>'
+             f'<text x="24" y="36" font-size="16" font-weight="700" fill="{CY}">{esc(name)}</text>'
+             f'<text x="24" y="58" font-size="12.5" fill="{DIM}">{esc(sub)}</text>')
+        for i, t in enumerate(bullets):
+            y = 88 + i * 22
+            b += (f'<circle cx="30" cy="{y-4}" r="2.5" fill="{VI}"/>'
+                  f'<text x="42" y="{y}" font-size="12" fill="#b6c2da">{esc(t)}</text>')
+        b += (f'<circle cx="30" cy="156" r="4" fill="{GR}"/>'
+              f'<text x="42" y="160" font-family="{MONO}" font-size="11.5" font-weight="700" fill="{GR}">{esc(" · ".join(tags))}</text>'
+              f'<rect x="24" y="180" width="{W-48}" height="40" rx="8" fill="#151d33" stroke="{LINE}"/>'
+              + icon("github", W/2-56, 190, 20, CY) +
+              f'<text x="{W/2-28}" y="205" font-size="13.5" font-weight="700" fill="{CY}">Repo View</text>')
+        write(f"card-{n}.svg", b, W, H)
+
+def analytics():
+    strip("analytics.svg", "github_analytics/", "auto-updated daily")
 
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
-    header(); about(); tech(); projects()
+    header(); about(); tech(); projects(); analytics()
     button("btn-github.svg", "github", "github"); button("btn-linkedin.svg", "linkedin"); button("btn-gmail.svg", "email", "gmail"); button("btn-leetcode.svg", "leetcode", "leetcode")
     print("ok")
