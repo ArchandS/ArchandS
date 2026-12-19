@@ -162,11 +162,11 @@ PROJECTS = [
       "Compared performance and signal accuracy",
       "Analysed computational trade-offs"],
      ["Python", "Machine Learning", "Signal Processing"], PROFILE),  # TODO: AM demodulation repo link
-    ("06", "Shortest & Safest Path Finder", "Graph-based routing with Dijkstra's algorithm.",
-     ["Dijkstra for shortest and safest paths in a graph",
-      "Built for real-world routing scenarios",
-      "Focus on optimization and efficiency"],
-     ["Python", "Graph Algorithms"], PROFILE),  # TODO: Dijkstra repo link
+    ("06", "Bird Detection using YOLOv11", "Real-time bird detection in images.",
+     ["Object detection model that identifies birds in images",
+      "Built with YOLOv11 and deep learning techniques",
+      "Improved accuracy in real-time detection scenarios"],
+     ["Python", "YOLOv11", "Deep Learning", "Computer Vision"], PROFILE),  # TODO: Bird Detection repo link
 ]
 
 def strip(name, title, right):
