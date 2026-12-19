@@ -13,8 +13,6 @@
 
 <img src="assets/tech.svg" alt="Tech stack" width="100%"/>
 
-<img src="assets/projects.svg" alt="Featured projects" width="100%"/>
-
 <table>
 <tr><td width="50%" align="center"><a href="https://github.com/ArchandS/rampsense"><img src="assets/card-01.svg" alt="RampSense" width="100%"/></a></td><td width="50%" align="center"><a href="https://github.com/ArchandS/respiratory-sound-classification"><img src="assets/card-02.svg" alt="Respiratory Sound Classification" width="100%"/></a></td></tr>
 <tr><td width="50%" align="center"><a href="https://github.com/ArchandS?tab=repositories"><img src="assets/card-03.svg" alt="SSFP" width="100%"/></a></td><td width="50%" align="center"><a href="https://github.com/ArchandS/JALRAKSHAK-AI-Powered-Urban-Flood-Prediction-Early-Warning-System"><img src="assets/card-04.svg" alt="Urban Flood Nowcasting" width="100%"/></a></td></tr>
