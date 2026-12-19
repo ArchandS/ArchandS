@@ -1,0 +1,156 @@
+#!/usr/bin/env python3
+"""Generates the SVG cards for the ArchandS profile README (quantum / terminal theme).
+Run from repo root:  python3 gen/build.py
+Optional: put a square photo at assets/avatar.png to embed it in the atom's nucleus.
+"""
+import base64, json, os, html
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT = os.path.join(ROOT, "assets")
+ICONS = json.load(open(os.path.join(ROOT, "gen", "icons.json")))
+
+BG, PANEL, LINE = "#0a0e1a", "#101728", "#1e2a47"
+CY, VI, GR = "#22d3ee", "#a78bfa", "#34d399"
+TXT, DIM = "#e6edf7", "#8a98b5"
+MONO = "'JetBrains Mono','Fira Code',Consolas,'Courier New',monospace"
+SANS = "'Inter','Segoe UI',Roboto,Arial,sans-serif"
+
+esc = lambda s: html.escape(s, quote=True)
+GRAD = (f'<linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="{CY}"/><stop offset="1" stop-color="{VI}"/></linearGradient>')
+
+def write(name, body, w, h, defs=""):
+    open(os.path.join(OUT, name), "w", encoding="utf-8").write(
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" font-family="{SANS}">'
+        f'<defs>{GRAD}{defs}</defs>{body}</svg>')
+
+def icon(slug, x, y, size=22, fill=CY):
+    p = ICONS.get(slug)
+    if not p:
+        return (f'<rect x="{x+size*.15}" y="{y+size*.15}" width="{size*.7}" height="{size*.7}" rx="3" fill="none" stroke="{fill}" stroke-width="1.6"/>')
+    return f'<path transform="translate({x},{y}) scale({size/24})" d="{p}" fill="{fill}"/>'
+
+def window(w, h, title):
+    return (f'<rect x=".5" y=".5" width="{w-1}" height="{h-1}" rx="12" fill="{PANEL}" stroke="{LINE}"/>'
+            f'<path d="M1 36 V13 a12 12 0 0 1 12-12 H{w-13} a12 12 0 0 1 12 12 V36 Z" fill="#0d1424"/>'
+            f'<line x1="1" x2="{w-1}" y1="36" y2="36" stroke="{LINE}"/>'
+            f'<circle cx="22" cy="18" r="5" fill="{CY}" opacity=".9"/><circle cx="40" cy="18" r="5" fill="{VI}" opacity=".9"/><circle cx="58" cy="18" r="5" fill="{GR}" opacity=".9"/>'
+            f'<text x="82" y="23" font-family="{MONO}" font-size="12.5" fill="{DIM}">{esc(title)}</text>')
+
+# ---------------------------------------------------------------- header
+def header():
+    W, H = 840, 290
+    defs = (f'<pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" fill="none" stroke="{LINE}" stroke-width=".6" opacity=".55"/></pattern>'
+            f'<radialGradient id="glow"><stop offset="0" stop-color="{CY}" stop-opacity=".35"/><stop offset="1" stop-color="{CY}" stop-opacity="0"/></radialGradient>'
+            f'<clipPath id="card"><rect width="{W}" height="{H}" rx="16"/></clipPath><clipPath id="nuc"><circle r="26"/></clipPath>')
+    cx, cy = 665, 145
+    orbit = "M -105,0 a105,36 0 1,0 210,0 a105,36 0 1,0 -210,0"
+    atom = f'<g transform="translate({cx},{cy})"><circle r="150" fill="url(#glow)"/>'
+    for i, ang in enumerate((0, 60, 120)):
+        col = (CY, VI, GR)[i]
+        atom += (f'<g transform="rotate({ang})"><path d="{orbit}" fill="none" stroke="{col}" stroke-opacity=".55" stroke-width="1.4"/>'
+                 f'<circle r="5.5" fill="{col}"><animateMotion dur="{5+i*1.5}s" repeatCount="indefinite" path="{orbit}"/></circle></g>')
+    av = os.path.join(OUT, "avatar.png")
+    if os.path.exists(av):
+        b = base64.b64encode(open(av, "rb").read()).decode()
+        atom += (f'<circle r="29" fill="url(#g)"/><image href="data:image/png;base64,{b}" x="-26" y="-26" width="52" height="52" clip-path="url(#nuc)" preserveAspectRatio="xMidYMid slice"/>')
+    else:
+        atom += f'<circle r="11" fill="url(#g)"><animate attributeName="r" values="10;14;10" dur="3s" repeatCount="indefinite"/></circle>'
+    atom += '</g>'
+
+    lines = ["AI + Quantum Technologies", "forecasting / digital twins / CV", "building things that predict"]
+    FS = 17; CW = FS * 0.6; DUR = 12; typing = ""
+    for i, t in enumerate(lines):
+        wpx = len(t) * CW; a, b = i / 3, (i + 1) / 3
+        kt = f"0;{a:.4f};{a+0.1:.4f};{b-0.04:.4f};{b:.4f};1"
+        typing += (
+            f'<clipPath id="t{i}"><rect x="58" y="176" height="28" width="0"><animate attributeName="width" values="0;0;{wpx:.0f};{wpx:.0f};0;0" keyTimes="{kt}" dur="{DUR}s" repeatCount="indefinite"/></rect></clipPath>'
+            f'<text x="58" y="196" font-family="{MONO}" font-size="{FS}" fill="{TXT}" clip-path="url(#t{i})">{esc(t)}</text>'
+            f'<rect y="178" width="9" height="19" fill="{CY}" x="58"><animate attributeName="x" values="58;58;{58+wpx:.0f};{58+wpx:.0f};58;58" keyTimes="{kt}" dur="{DUR}s" repeatCount="indefinite"/>'
+            f'<animate attributeName="opacity" values="1;.1;1" dur="1s" repeatCount="indefinite"/></rect>')
+    tag = lambda x, s: (f'<rect x="{x}" y="232" width="{len(s)*7.6+22:.0f}" height="26" rx="4" fill="none" stroke="{VI}" stroke-opacity=".7"/>'
+                        f'<text x="{x+11}" y="249" font-family="{MONO}" font-size="12.5" fill="{VI}">{esc(s)}</text>')
+    t1, t2 = "Tirupur, IN", "B.Tech @ Amrita"
+    x2 = 58 + len(t1) * 7.6 + 22 + 10
+    body = (f'<rect width="{W}" height="{H}" rx="16" fill="{BG}"/><g clip-path="url(#card)"><rect width="{W}" height="{H}" fill="url(#grid)"/>{atom}</g>'
+            f'<rect x=".5" y=".5" width="{W-1}" height="{H-1}" rx="16" fill="none" stroke="{LINE}"/>'
+            f'<text x="58" y="62" font-family="{MONO}" font-size="14" fill="{GR}">archand@tirupur:~$ <tspan fill="{DIM}">whoami</tspan></text>'
+            f'<text x="56" y="136" font-size="64" font-weight="800" letter-spacing="-1" fill="url(#g)">ARCHAND</text>'
+            f'<text x="58" y="162" font-family="{MONO}" font-size="13" fill="{DIM}">// github.com/ArchandS</text>'
+            f'{typing}{tag(58,t1)}{tag(x2,t2)}')
+    write("header.svg", body, W, H, defs)
+
+# --------------------------------------------------------------- buttons
+def button(name, label, slug=None, glyph=None, w=160):
+    H = 46
+    ic = icon(slug, 16, 12, 22, CY) if slug else f'<text x="16" y="31" font-family="{MONO}" font-size="19" font-weight="800" fill="{CY}">in</text>'
+    write(name, (f'<rect x=".5" y=".5" width="{w-1}" height="{H-1}" rx="8" fill="{PANEL}" stroke="{CY}" stroke-opacity=".6"/>{ic}'
+                 f'<text x="50" y="29" font-family="{MONO}" font-size="14.5" fill="{TXT}">&gt; {esc(label)}</text>'), w, H)
+
+# ----------------------------------------------------------------- about
+def about():
+    W = 840
+    K = lambda s: (VI, s); S = lambda s: (GR, s); P = lambda s: (DIM, s); Y = lambda s: (CY, s); T = lambda s: (TXT, s)
+    code = [
+        [K("const "), T("archand "), P("= {")],
+        [P("  "), Y("studying"), P(": "), S('"B.Tech AI (Quantum Technologies) @ Amrita"'), P(",")],
+        [P("  "), Y("base"), P(":     "), S('"Tirupur, Tamil Nadu"'), P(",")],
+        [P("  "), Y("building"), P(": ["), S('"RampSense"'), P(", "), S('"Smart Factory Twin"'), P("],")],
+        [P("  "), Y("into"), P(":     ["), S('"forecasting"'), P(", "), S('"digital twins"'), P(", "), S('"YOLO"'), P(", "), S('"DSA"'), P("],")],
+        [P("};")],
+    ]
+    h = 36 + 30 + len(code) * 28 + 18
+    body = window(W, h, "about.js")
+    for i, segs in enumerate(code):
+        y = 36 + 38 + i * 28
+        body += f'<text x="26" y="{y}" font-family="{MONO}" font-size="13" fill="{LINE}" text-anchor="middle">{i+1}</text>'
+        spans = "".join(f'<tspan fill="{c}">{esc(t)}</tspan>' for c, t in segs)
+        body += f'<text x="48" y="{y}" font-family="{MONO}" font-size="15" xml:space="preserve">{spans}</text>'
+    write("about.svg", body, W, h)
+
+# ------------------------------------------------------------------ tech
+def tech():
+    W = 840
+    groups = [("languages", [("Python", "python"), ("C++", "cplusplus"), ("MATLAB", None), ("JavaScript", "javascript"), ("HTML5", "html5")]),
+              ("ai_ml", [("PyTorch", "pytorch"), ("scikit-learn", "scikitlearn"), ("XGBoost", None), ("OpenCV", "opencv"), ("YOLO", None)]),
+              ("systems", [("FastAPI", "fastapi"), ("Unity", "unity"), ("Streamlit", "streamlit"), ("Grafana", "grafana"), ("PostgreSQL", "postgresql")]),
+              ("edge_iot", [("Raspberry Pi", "raspberrypi"), ("ESP32", "espressif"), ("MQTT", "mqtt"), ("Node-RED", "nodered"), ("Firebase", "firebase")])]
+    h = 36 + len(groups) * 104 + 14
+    body = window(W, h, "stack.config")
+    y = 36 + 18
+    for g, items in groups:
+        body += f'<text x="26" y="{y+12}" font-family="{MONO}" font-size="13" fill="{VI}">[{g}]</text>'
+        for i, (lab, slug) in enumerate(items):
+            x = 26 + i * 156
+            body += (f'<rect x="{x}" y="{y+24}" width="144" height="58" rx="8" fill="#0d1424" stroke="{LINE}"/>'
+                     f'{icon(slug, x+14, y+40, 26)}<text x="{x+50}" y="{y+59}" font-size="14" font-weight="600" fill="{TXT}">{esc(lab)}</text>')
+        y += 104
+    write("tech.svg", body, W, h)
+
+# -------------------------------------------------------------- projects
+def projects():
+    W = 840
+    items = [("01", "RampSense", "Solar ramp-event forecasting: hybrid LSTM + XGBoost, Swinging Door Algorithm.", ["python", "ml"]),
+             ("02", "Smart Factory Digital Twin", "AGV routing (Dijkstra), optimisation and predictive maintenance.", ["matlab", "unity"]),
+             ("03", "Nand2Tetris", "From NAND gates to a working computer: ALU, CPU, assembler, VM.", ["systems"])]
+    rh = 84; h = 36 + 16 + len(items) * rh + 6
+    body = window(W, h, "projects/")
+    for i, (n, name, d, tags) in enumerate(items):
+        y = 36 + 16 + i * rh
+        body += (f'<rect x="20" y="{y}" width="800" height="{rh-12}" rx="8" fill="#0d1424" stroke="{LINE}"/>'
+                 f'<rect x="20" y="{y}" width="4" height="{rh-12}" rx="2" fill="url(#g)"/>'
+                 f'<text x="44" y="{y+45}" font-family="{MONO}" font-size="26" font-weight="800" fill="{LINE}">{n}</text>'
+                 f'<text x="96" y="{y+30}" font-size="17" font-weight="700" fill="{TXT}">{esc(name)}</text>'
+                 f'<text x="96" y="{y+54}" font-size="13.5" fill="{DIM}">{esc(d)}</text>')
+        x = 800
+        for t in reversed(tags):
+            wd = len(t) * 7.6 + 18; x -= wd
+            body += (f'<rect x="{x:.0f}" y="{y+22}" width="{wd:.0f}" height="24" rx="4" fill="none" stroke="{CY}" stroke-opacity=".5"/>'
+                     f'<text x="{x+9:.0f}" y="{y+38}" font-family="{MONO}" font-size="12" fill="{CY}">{t}</text>')
+            x -= 8
+    write("projects.svg", body, W, h)
+
+if __name__ == "__main__":
+    os.makedirs(OUT, exist_ok=True)
+    header(); about(); tech(); projects()
+    button("btn-github.svg", "github", "github"); button("btn-linkedin.svg", "linkedin"); button("btn-gmail.svg", "email", "gmail")
+    print("ok")
