@@ -57,7 +57,7 @@ def header():
         atom += f'<circle r="11" fill="url(#g)"><animate attributeName="r" values="10;14;10" dur="3s" repeatCount="indefinite"/></circle>'
     atom += '</g>'
 
-    lines = ["AI + Quantum Technologies", "forecasting / digital twins / CV", "building things that predict"]
+    lines = ["AI + Quantum Technologies", "forecasting / nowcasting / CV", "building things that predict"]
     FS = 17; CW = FS * 0.6; DUR = 12; typing = ""
     for i, t in enumerate(lines):
         wpx = len(t) * CW; a, b = i / 3, (i + 1) / 3
@@ -94,8 +94,8 @@ def about():
         [K("const "), T("archand "), P("= {")],
         [P("  "), Y("studying"), P(": "), S('"B.Tech AI (Quantum Technologies) @ Amrita"'), P(",")],
         [P("  "), Y("base"), P(":     "), S('"Tirupur, Tamil Nadu"'), P(",")],
-        [P("  "), Y("building"), P(": ["), S('"RampSense"'), P(", "), S('"Smart Factory Twin"'), P("],")],
-        [P("  "), Y("into"), P(":     ["), S('"forecasting"'), P(", "), S('"digital twins"'), P(", "), S('"YOLO"'), P(", "), S('"DSA"'), P("],")],
+        [P("  "), Y("building"), P(": ["), S('"RampSense"'), P(", "), S('"Respiratory Sound Cls"'), P(", "), S('"Flood Nowcasting"'), P("],")],
+        [P("  "), Y("into"), P(":     ["), S('"forecasting"'), P(", "), S('"nowcasting"'), P(", "), S('"YOLO"'), P(", "), S('"DSA"'), P("],")],
         [P("};")],
     ]
     h = 36 + 30 + len(code) * 28 + 18
@@ -130,8 +130,8 @@ def tech():
 def projects():
     W = 840
     items = [("01", "RampSense", "Solar ramp-event forecasting: hybrid LSTM + XGBoost, Swinging Door Algorithm.", ["python", "ml"]),
-             ("02", "Smart Factory Digital Twin", "AGV routing (Dijkstra), optimisation and predictive maintenance.", ["matlab", "unity"]),
-             ("03", "Nand2Tetris", "From NAND gates to a working computer: ALU, CPU, assembler, VM.", ["systems"])]
+             ("02", "Respiratory Sound Classification", "Dual-branch CNN-BiLSTM + log-mel ensemble on the ICBHI 2017 dataset.", ["python", "pytorch"]),
+             ("03", "Urban Flood Nowcasting", "Rainfall + drainage coupled flood nowcasting for Chennai's Velachery area.", ["react", "gis"])]
     rh = 84; h = 36 + 16 + len(items) * rh + 6
     body = window(W, h, "projects/")
     for i, (n, name, d, tags) in enumerate(items):
